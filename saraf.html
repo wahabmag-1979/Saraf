@@ -1,0 +1,600 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صرافة العملات - تحويل سريع ودقيق</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(20deg) scale(1.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            animation: fadeInUp 0.8s ease;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .container {
+            background: #0f3460;
+            color: white;
+        }
+
+        .converter-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .currency-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        body.dark-mode input[type="number"] {
+            background: #1a1a2e;
+            border-color: #533483;
+            color: white;
+        }
+
+        input[type="number"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s;
+            min-width: 100px;
+        }
+
+        body.dark-mode select {
+            background: #1a1a2e;
+            border-color: #533483;
+            color: white;
+        }
+
+        select:focus {
+            border-color: #667eea;
+        }
+
+        .swap-button {
+            display: flex;
+            justify-content: center;
+            margin: -10px 0;
+        }
+
+        .swap-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .swap-btn:hover {
+            transform: rotate(180deg) scale(1.1);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 25px;
+            animation: pulse 0.5s ease;
+        }
+
+        .result-box .amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .result-box .currency-name {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .rate-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        body.dark-mode .rate-info {
+            background: #1a1a2e;
+            color: #ccc;
+        }
+
+        .rate-info strong {
+            color: #667eea;
+        }
+
+        .popular-currencies {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .popular-currencies h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .currency-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chip {
+            background: #f0f0f0;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            border: 2px solid transparent;
+        }
+
+        body.dark-mode .chip {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .chip:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        footer {
+            margin-top: 30px;
+            color: white;
+            text-align: center;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            header p {
+                font-size: 0.95rem;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .currency-input {
+                flex-direction: column;
+            }
+
+            input[type="number"], select {
+                width: 100%;
+                padding: 12px;
+                font-size: 1rem;
+            }
+
+            .result-box .amount {
+                font-size: 1.8rem;
+            }
+
+            .result-box .currency-name {
+                font-size: 1rem;
+            }
+
+            .swap-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+
+            .currency-chips {
+                justify-content: center;
+            }
+
+            .chip {
+                font-size: 0.85rem;
+                padding: 8px 12px;
+            }
+
+            .popular-currencies h3 {
+                text-align: center;
+            }
+        }
+
+        .flag {
+            font-size: 1.3rem;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <button class="theme-toggle" id="themeToggle">🌙</button>
+        <h1>💱 صرافة العملات</h1>
+        <p>تحويل سريع ودقيق بين جميع العملات العالمية</p>
+    </header>
+
+    <div class="container">
+        <div class="converter-section">
+            <div class="input-group">
+                <label>المبلغ المراد تحويله</label>
+                <div class="currency-input">
+                    <input type="number" id="fromAmount" value="100" min="0" step="0.01">
+                    <select id="fromCurrency">
+                        <option value="USD" selected>🇺🇸 USD - دولار أمريكي</option>
+                        <option value="EUR">🇪🇺 EUR - يورو</option>
+                        <option value="GBP">🇬🇧 GBP - جنيه إسترليني</option>
+                        <option value="DZD">🇩🇿 DZD - دينار جزائري</option>
+                        <option value="SAR">🇸🇦 SAR - ريال سعودي</option>
+                        <option value="AED">🇦🇪 AED - درهم إماراتي</option>
+                        <option value="EGP">🇪🇬 EGP - جنيه مصري</option>
+                        <option value="KWD">🇰🇼 KWD - دينار كويتي</option>
+                        <option value="BHD">🇧🇭 BHD - دينار بحريني</option>
+                        <option value="OMR">🇴🇲 OMR - ريال عماني</option>
+                        <option value="QAR">🇶🇦 QAR - ريال قطري</option>
+                        <option value="JOD">🇯🇴 JOD - دينار أردني</option>
+                        <option value="LBP">🇱🇧 LBP - ليرة لبنانية</option>
+                        <option value="SYP">🇸🇾 SYP - ليرة سورية</option>
+                        <option value="IQD">🇮🇶 IQD - دينار عراقي</option>
+                        <option value="LYD">🇱🇾 LYD - دينار ليبي</option>
+                        <option value="TND">🇹🇳 TND - دينار تونسي</option>
+                        <option value="MAD">🇲🇦 MAD - درهم مغربي</option>
+                        <option value="MRU">🇲🇷 MRU - أوقية موريتانية</option>
+                        <option value="SDG">🇸🇩 SDG - جنيه سوداني</option>
+                        <option value="SOS">🇸🇴 SOS - شلن صومالي</option>
+                        <option value="YER">🇾🇪 YER - ريال يمني</option>
+                        <option value="JPY">🇯🇵 JPY - ين ياباني</option>
+                        <option value="CNY">🇨🇳 CNY - يوان صيني</option>
+                        <option value="TRY">🇹🇷 TRY - ليرة تركية</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="swap-button">
+                <button class="swap-btn" id="swapBtn">⇅</button>
+            </div>
+
+            <div class="input-group">
+                <label>النتيجة</label>
+                <div class="currency-input">
+                    <input type="number" id="toAmount" readonly>
+                    <select id="toCurrency">
+                        <option value="USD">🇺🇸 USD - دولار أمريكي</option>
+                        <option value="EUR">🇪🇺 EUR - يورو</option>
+                        <option value="GBP">🇬🇧 GBP - جنيه إسترليني</option>
+                        <option value="DZD" selected>🇩🇿 DZD - دينار جزائري</option>
+                        <option value="SAR">🇸🇦 SAR - ريال سعودي</option>
+                        <option value="AED">🇦🇪 AED - درهم إماراتي</option>
+                        <option value="EGP">🇪🇬 EGP - جنيه مصري</option>
+                        <option value="KWD">🇰🇼 KWD - دينار كويتي</option>
+                        <option value="BHD">🇧🇭 BHD - دينار بحريني</option>
+                        <option value="OMR">🇴🇲 OMR - ريال عماني</option>
+                        <option value="QAR">🇶🇦 QAR - ريال قطري</option>
+                        <option value="JOD">🇯🇴 JOD - دينار أردني</option>
+                        <option value="LBP">🇱🇧 LBP - ليرة لبنانية</option>
+                        <option value="SYP">🇸🇾 SYP - ليرة سورية</option>
+                        <option value="IQD">🇮🇶 IQD - دينار عراقي</option>
+                        <option value="LYD">🇱🇾 LYD - دينار ليبي</option>
+                        <option value="TND">🇹🇳 TND - دينار تونسي</option>
+                        <option value="MAD">🇲🇦 MAD - درهم مغربي</option>
+                        <option value="MRU">🇲🇷 MRU - أوقية موريتانية</option>
+                        <option value="SDG">🇸🇩 SDG - جنيه سوداني</option>
+                        <option value="SOS">🇸🇴 SOS - شلن صومالي</option>
+                        <option value="YER">🇾🇪 YER - ريال يمني</option>
+                        <option value="JPY">🇯🇵 JPY - ين ياباني</option>
+                        <option value="CNY">🇨🇳 CNY - يوان صيني</option>
+                        <option value="TRY">🇹🇷 TRY - ليرة تركية</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="result-box" id="resultBox" style="display: none;">
+                <div class="amount" id="resultAmount">0.00</div>
+                <div class="currency-name" id="resultCurrency">الدينار الجزائري</div>
+            </div>
+
+            <div class="rate-info" id="rateInfo" style="display: none;">
+                سعر الصرف: <strong id="exchangeRate">1 USD = 134.50 DZD</strong>
+            </div>
+        </div>
+
+        <div class="popular-currencies">
+            <h3>🔥 عملات شائعة</h3>
+            <div class="currency-chips">
+                <div class="chip" data-currency="USD">🇺🇸 دولار</div>
+                <div class="chip" data-currency="EUR">🇪🇺 يورو</div>
+                <div class="chip" data-currency="SAR">🇸🇦 ريال سعودي</div>
+                <div class="chip" data-currency="AED">🇦🇪 درهم إماراتي</div>
+                <div class="chip" data-currency="KWD">🇰🇼 دينار كويتي</div>
+                <div class="chip" data-currency="EGP">🇪🇬 جنيه مصري</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>آخر تحديث: <span id="lastUpdate"></span></p>
+    </footer>
+
+    <script>
+        // Exchange rates (relative to USD)
+        const exchangeRates = {
+            USD: 1,
+            EUR: 0.92,
+            GBP: 0.79,
+            DZD: 134.50,
+            SAR: 3.75,
+            AED: 3.67,
+            EGP: 30.90,
+            KWD: 0.31,
+            BHD: 0.38,
+            OMR: 0.38,
+            QAR: 3.64,
+            JOD: 0.71,
+            LBP: 89500,
+            SYP: 13000,
+            IQD: 1310,
+            LYD: 4.82,
+            TND: 3.12,
+            MAD: 10.15,
+            MRU: 39.50,
+            SDG: 601,
+            SOS: 571,
+            YER: 250,
+            JPY: 149.50,
+            CNY: 7.24,
+            TRY: 32.15
+        };
+
+        const currencyNames = {
+            USD: 'الدولار الأمريكي',
+            EUR: 'اليورو',
+            GBP: 'الجنيه الإسترليني',
+            DZD: 'الدينار الجزائري',
+            SAR: 'الريال السعودي',
+            AED: 'الدرهم الإماراتي',
+            EGP: 'الجنيه المصري',
+            KWD: 'الدينار الكويتي',
+            BHD: 'الدينار البحريني',
+            OMR: 'الريال العماني',
+            QAR: 'الريال القطري',
+            JOD: 'الدينار الأردني',
+            LBP: 'الليرة اللبنانية',
+            SYP: 'الليرة السورية',
+            IQD: 'الدينار العراقي',
+            LYD: 'الدينار الليبي',
+            TND: 'الدينار التونسي',
+            MAD: 'الدرهم المغربي',
+            MRU: 'الأوقية الموريتانية',
+            SDG: 'الجنيه السوداني',
+            SOS: 'الشلن الصومالي',
+            YER: 'الريال اليمني',
+            JPY: 'الين الياباني',
+            CNY: 'اليوان الصيني',
+            TRY: 'الليرة التركية'
+        };
+
+        const fromAmount = document.getElementById('fromAmount');
+        const toAmount = document.getElementById('toAmount');
+        const fromCurrency = document.getElementById('fromCurrency');
+        const toCurrency = document.getElementById('toCurrency');
+        const swapBtn = document.getElementById('swapBtn');
+        const resultBox = document.getElementById('resultBox');
+        const resultAmount = document.getElementById('resultAmount');
+        const resultCurrency = document.getElementById('resultCurrency');
+        const rateInfo = document.getElementById('rateInfo');
+        const exchangeRate = document.getElementById('exchangeRate');
+
+        function convert() {
+            const amount = parseFloat(fromAmount.value) || 0;
+            const from = fromCurrency.value;
+            const to = toCurrency.value;
+
+            // Convert to USD first, then to target currency
+            const amountInUSD = amount / exchangeRates[from];
+            const result = amountInUSD * exchangeRates[to];
+
+            toAmount.value = result.toFixed(2);
+            resultAmount.textContent = result.toFixed(2);
+            resultCurrency.textContent = currencyNames[to];
+
+            const rate = exchangeRates[to] / exchangeRates[from];
+            exchangeRate.textContent = `1 ${from} = ${rate.toFixed(4)} ${to}`;
+
+            resultBox.style.display = 'block';
+            rateInfo.style.display = 'block';
+        }
+
+        function swapCurrencies() {
+            const tempCurrency = fromCurrency.value;
+            fromCurrency.value = toCurrency.value;
+            toCurrency.value = tempCurrency;
+            convert();
+        }
+
+        fromAmount.addEventListener('input', convert);
+        fromCurrency.addEventListener('change', convert);
+        toCurrency.addEventListener('change', convert);
+        swapBtn.addEventListener('click', swapCurrencies);
+
+        // Popular currency chips
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                const currency = this.dataset.currency;
+                toCurrency.value = currency;
+                convert();
+            });
+        });
+
+        // Set last update time
+        const now = new Date();
+        document.getElementById('lastUpdate').textContent = now.toLocaleString('ar-DZ');
+
+        // Dark mode toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // Check saved theme
+        const savedTheme = window.currentTheme || 'light';
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️';
+        }
+
+        themeToggle.addEventListener('click', function() {
+            body.classList.toggle('dark-mode');
+            const isDark = body.classList.contains('dark-mode');
+            themeToggle.textContent = isDark ? '☀️' : '🌙';
+            window.currentTheme = isDark ? 'dark' : 'light';
+        });
+
+        // Initial conversion
+        convert();
+    </script>
+</body>
+</html>
